@@ -103,6 +103,29 @@ MCP는 AI(Claude 등)가 외부 도구를 직접 조작할 수 있게 해 주는
 - MCP는 개발 중 AI가 도구를 직접 쓰게 하는 용도입니다. GitHub Actions CI에서 실행하는 테스트는 기존대로 pytest, Playwright, Appium 코드로 작성합니다.
 - 위 내용은 검색 결과로 존재 여부만 확인한 것이며, 실제 동작은 확인하지 않았습니다.
 
+### 모바일 앱 자동화: Flutter 앱 (추가)
+
+Flutter는 구글이 만든 앱 개발 도구(프레임워크)로, 코드 하나로 안드로이드와 iOS 앱을 함께 만들 수 있습니다. 화면이 Flutter 자체 방식으로 그려지기 때문에, 일반 Appium 드라이버만으로는 화면 요소를 찾기 어려울 수 있어 Flutter 전용 드라이버를 함께 사용합니다.
+
+```mermaid
+flowchart TD
+    FA([Flutter 앱 코드]) --> FB[앱 빌드<br/>debug 또는 profile 모드]
+    FB --> FC[에뮬레이터에 앱 설치]
+    FC --> FD[Appium 서버 실행<br/>+ Flutter 전용 드라이버]
+    FD --> FE[Selenium 방식 테스트 코드로<br/>앱 조작 및 결과 확인]
+    FE --> FF[테스트 리포트 저장]
+```
+
+| 구분 | 내용 |
+|---|---|
+| Flutter 전용 드라이버 | [appium-flutter-driver](https://github.com/appium/appium-flutter-driver): `appium driver install --source=npm appium-flutter-driver` 명령으로 설치 |
+| 대안 드라이버 | [appium-flutter-integration-driver](https://github.com/AppiumTestDistribution/appium-flutter-integration-driver): Flutter의 integration test 방식을 사용하며, 기존 flutter_driver 방식이 더 이상 권장되지 않아 만들어진 드라이버 |
+| 앱 빌드 조건 | appium-flutter-driver 사용 시 앱을 `debug` 또는 `profile` 모드로 빌드해야 함 |
+| 앱 코드 준비 | appium-flutter-driver 사용 시 `pubspec.yaml`(Flutter 프로젝트 설정 파일)의 `dev_dependencies`에 `flutter_driver`를 추가하고, `main.dart`에 `enableFlutterDriverExtension()`을 넣어야 함 |
+| 테스트 코드 | 파이썬으로 작성 가능 (기존 Selenium + Appium 방식과 동일) |
+
+- 위 내용은 각 드라이버의 문서를 기준으로 정리한 것이며, 어느 드라이버를 쓸지는 도입 전에 최신 문서로 다시 확인합니다.
+
 ## 테스트 대상 서비스: Trip-mate-lc (추가)
 
 테스트 대상 서비스는 **Trip-mate-lc**이며, 아래 기술로 개발합니다.
