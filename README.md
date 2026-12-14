@@ -1,0 +1,143 @@
+# CI/CD 자동화 흐름도
+
+개발자가 GitHub에 코드를 push 하면 CI/CD가 자동으로 실행되고, CI 단계에서 웹과 모바일 자동화 테스트를 수행합니다.
+
+## 요구사항
+
+- 개발자가 코드 수정 및 추가 기능 구현을 GitHub에 push 하면 CI/CD를 자동화한다.
+- CI 프로세스에서 모바일 및 웹 자동화 테스트를 수행한다.
+
+## 전체 순서도
+
+```mermaid
+flowchart TD
+    A([개발자: 코드 수정 / 기능 추가]) --> B[git push → GitHub 저장소]
+    B --> C[워크플로우 자동 실행<br/>GitHub Actions]
+
+    subgraph CI [CI - 자동 검사]
+        direction TB
+        C1[1. 코드 가져오기 checkout] --> C2[2. 환경 준비<br/>Python 설치, 의존성 설치]
+        C2 --> C3[3. 정적 검사 lint]
+        C3 --> C4[4. 단위 테스트]
+        C4 --> C5[5. 빌드]
+        C5 --> W[웹 자동화 테스트<br/>브라우저 조작]
+        C5 --> M[모바일 자동화 테스트<br/>에뮬레이터 조작]
+        W --> R[7. 테스트 리포트 저장<br/>결과 / 실패 스크린샷]
+        M --> R
+    end
+
+    C --> C1
+    R --> D{모든 테스트 통과?}
+
+    D -- 아니오 --> F[❌ 실패 알림<br/>Slack / 메일]
+    F --> G([개발자 수정 후 다시 push])
+    G --> B
+
+    subgraph CD [CD - 자동 배포]
+        direction TB
+        D1[8. 배포 파일 준비] --> D2[9. 웹: 서버에 배포]
+        D2 --> D3[10. 모바일: 앱스토어 / 테스트 배포 채널]
+        D3 --> D4[11. 배포 후 간단 확인]
+    end
+
+    D -- 예 --> D1
+    D4 --> E([✅ 완료 알림])
+```
+
+## 단계 설명
+
+| 단계 | 내용 |
+|---|---|
+| push | 개발자가 변경한 코드를 GitHub에 올리면 자동화가 시작됩니다. |
+| 정적 검사 | 코드를 실행하지 않고 문법과 스타일 오류를 찾습니다. |
+| 단위 테스트 | 함수 같은 작은 단위를 검사합니다. |
+| 웹 테스트 | 브라우저를 자동으로 띄워 클릭, 입력, 화면을 확인합니다. (예: Playwright, Selenium) |
+| 모바일 테스트 | 에뮬레이터(가상 폰)에 앱을 설치해 터치와 화면 이동을 확인합니다. (예: Appium) |
+| 실패 시 | 알림을 보내고 배포하지 않으며, 개발자가 수정 후 다시 push 합니다. |
+| 성공 시 | CD 단계로 넘어가 자동 배포합니다. |
+
+## 테스트 도구 상세 순서도 (추가)
+
+CI 단계의 테스트별 사용 도구입니다.
+
+```mermaid
+flowchart TD
+    S([CI 시작: 빌드 완료]) --> U[단위 테스트<br/>pytest]
+    U --> UQ{통과?}
+    UQ -- 아니오 --> X([❌ 실패 알림 후 중단])
+    UQ -- 예 --> P1[웹 자동화 테스트<br/>Playwright]
+    UQ -- 예 --> P2[모바일 앱 자동화 테스트<br/>Selenium + Appium]
+
+    P1 --> P1a[브라우저 실행 Chromium 등]
+    P1a --> P1b[화면 조작 및 결과 확인]
+    P1b --> RP
+
+    P2 --> P2a[Appium 서버 실행]
+    P2a --> P2b[에뮬레이터에 앱 설치]
+    P2b --> P2c[Selenium 방식 코드로 앱 조작 및 결과 확인]
+    P2c --> RP
+
+    RP[테스트 리포트 저장] --> Q{모두 통과?}
+    Q -- 예 --> CD([CD 단계로 이동])
+    Q -- 아니오 --> X
+```
+
+| 구분 | 도구 | 설명 |
+|---|---|---|
+| 단위 테스트 | pytest | 파이썬 표준급 테스트 도구. `test_`로 시작하는 함수를 찾아 자동 실행 |
+| 웹 자동화 | Playwright | 브라우저를 코드로 조작하는 도구 |
+| 모바일 앱 자동화 | Selenium, Appium | Appium은 스마트폰 앱을 조작하는 도구이고, Selenium의 WebDriver 방식(화면 요소를 찾아 조작하는 규칙)을 그대로 사용 |
+
+## 테스트 대상 서비스: Trip-mate-lc (추가)
+
+테스트 대상 서비스는 **Trip-mate-lc**이며, 아래 기술로 개발합니다.
+
+| 영역 | 기술 |
+|---|---|
+| Frontend | React (프레임워크), HTML, CSS |
+| Backend | FastAPI |
+
+```mermaid
+flowchart TD
+    A([개발자: Trip-mate-lc 코드 push]) --> B[GitHub Actions 실행]
+
+    B --> FE
+    B --> BE
+
+    subgraph FE [Frontend: React + HTML + CSS]
+        direction TB
+        F1[의존성 설치] --> F2[React 빌드]
+    end
+
+    subgraph BE [Backend: FastAPI]
+        direction TB
+        K1[의존성 설치] --> K2[pytest 단위 테스트<br/>API 함수 검사]
+        K2 --> K3[FastAPI 서버 실행]
+    end
+
+    F2 --> RUN[테스트용 환경 구성<br/>Frontend + Backend 함께 실행]
+    K3 --> RUN
+
+    RUN --> W[웹 자동화 테스트<br/>Playwright로 React 화면 확인]
+    RUN --> M[모바일 앱 자동화 테스트<br/>Selenium + Appium]
+
+    W --> Q{모두 통과?}
+    M --> Q
+    Q -- 예 --> CD([CD: Trip-mate-lc 배포])
+    Q -- 아니오 --> X([❌ 실패 알림 후 중단])
+```
+
+| 단계 | Trip-mate-lc에서 하는 일 |
+|---|---|
+| Frontend 빌드 | React 코드를 브라우저가 실행할 수 있는 HTML, CSS, JS 파일로 만듭니다. |
+| Backend 단위 테스트 | pytest로 FastAPI의 API 함수들을 검사합니다. |
+| 환경 구성 | 프론트엔드와 FastAPI 서버를 함께 띄워 실제 서비스처럼 만듭니다. |
+| 웹 테스트 | Playwright가 React 화면을 열어 클릭, 입력, 결과를 확인합니다. |
+| 모바일 테스트 | Selenium + Appium으로 앱 화면을 조작하고 결과를 확인합니다. |
+
+## 용어
+
+- **CI (지속적 통합)**: 코드를 올릴 때마다 자동으로 검사하고 테스트하는 과정
+- **CD (지속적 배포)**: 테스트를 통과한 코드를 자동으로 서비스에 내보내는 과정
+- **GitHub Actions**: GitHub의 자동화 기능. `.github/workflows/` 폴더의 YAML 파일로 작업 순서를 정의
+- **에뮬레이터**: 컴퓨터 안에서 돌아가는 가상 스마트폰
