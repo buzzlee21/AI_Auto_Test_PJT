@@ -21,7 +21,7 @@ flowchart TD
         C3 --> C4[4. 단위 테스트]
         C4 --> C5[5. 빌드]
         C5 --> W[웹 자동화 테스트<br/>브라우저 조작]
-        C5 --> M[모바일 자동화 테스트<br/>에뮬레이터 조작]
+        C5 --> M[모바일 자동화 테스트<br/>실 모바일 단말기 조작]
         W --> R[7. 테스트 리포트 저장<br/>결과 / 실패 스크린샷]
         M --> R
     end
@@ -52,7 +52,7 @@ flowchart TD
 | 정적 검사 | 코드를 실행하지 않고 문법과 스타일 오류를 찾습니다. |
 | 단위 테스트 | 함수 같은 작은 단위를 검사합니다. |
 | 웹 테스트 | 브라우저를 자동으로 띄워 클릭, 입력, 화면을 확인합니다. (예: Playwright-cli, Selenium) |
-| 모바일 테스트 | 에뮬레이터(가상 폰)에 앱을 설치해 터치와 화면 이동을 확인합니다. (예: Appium) |
+| 모바일 테스트 | 실 모바일 단말기(실제 스마트폰)에 앱을 설치해 터치와 화면 이동을 확인합니다. (예: Appium) |
 | 실패 시 | 알림을 보내고 배포하지 않으며, 개발자가 수정 후 다시 push 합니다. |
 | 성공 시 | CD 단계로 넘어가 자동 배포합니다. |
 
@@ -73,7 +73,7 @@ flowchart TD
     P1b --> RP
 
     P2 --> P2a[Appium 서버 실행]
-    P2a --> P2b[에뮬레이터에 앱 설치]
+    P2a --> P2b[실 모바일 단말기에 앱 설치]
     P2b --> P2c[Selenium 방식 코드로 앱 조작 및 결과 확인]
     P2c --> RP
 
@@ -96,10 +96,8 @@ MCP는 AI(Claude 등)가 외부 도구를 직접 조작할 수 있게 해 주는
 |---|---|---|---|
 | Selenium | 있음 (비공식) | [angiejones/mcp-selenium](https://mcpservers.org/en/servers/angiejones/mcp-selenium) | 가장 널리 알려진 서버. 그 외 [mm541/selenium-mcp-server](https://github.com/mm541/selenium-mcp-server)(파이썬), [fbettag/selenium-mcp](https://awesome.ecosyste.ms/projects/github.com%2Ffbettag%2Fselenium-mcp)(Docker 환경용) 등 |
 | Appium | 있음 (공식) | [appium/mcp-appium](https://github.com/appium/mcp-appium) | Android와 iOS 조작. 세션 생성, 요소 찾기, 탭, 스와이프, 스크린샷 등 |
-| SonarQube | 있음 (공식) | [SonarQube MCP Server 문서](https://docs.sonarsource.com/sonarqube-mcp-server) | 이슈, 보안 핫스팟, 품질 게이트, 커버리지 정보를 AI에 연결. SonarQube Cloud와 Server 지원 |
 
 - Selenium MCP는 공식이 아닌 커뮤니티 제작물이므로, 사용 전 저장소의 최근 업데이트 여부를 확인합니다.
-- SonarQube MCP는 오픈소스가 아닌 Sonar Source-Available License이므로, 재배포 시 라이선스를 확인합니다.
 - MCP는 개발 중 AI가 도구를 직접 쓰게 하는 용도입니다. GitHub Actions CI에서 실행하는 테스트는 기존대로 pytest, Playwright, Appium 코드로 작성합니다.
 - 위 내용은 검색 결과로 존재 여부만 확인한 것이며, 실제 동작은 확인하지 않았습니다.
 
@@ -110,7 +108,7 @@ Flutter는 구글이 만든 앱 개발 도구(프레임워크)로, 코드 하나
 ```mermaid
 flowchart TD
     FA([Flutter 앱 코드]) --> FB[앱 빌드<br/>debug 또는 profile 모드]
-    FB --> FC[에뮬레이터에 앱 설치]
+    FB --> FC[실 모바일 단말기에 앱 설치]
     FC --> FD[Appium 서버 실행<br/>+ Flutter 전용 드라이버]
     FD --> FE[Selenium 방식 테스트 코드로<br/>앱 조작 및 결과 확인]
     FE --> FF[테스트 리포트 저장]
@@ -178,4 +176,4 @@ flowchart TD
 - **CI (지속적 통합)**: 코드를 올릴 때마다 자동으로 검사하고 테스트하는 과정
 - **CD (지속적 배포)**: 테스트를 통과한 코드를 자동으로 서비스에 내보내는 과정
 - **GitHub Actions**: GitHub의 자동화 기능. `.github/workflows/` 폴더의 YAML 파일로 작업 순서를 정의
-- **에뮬레이터**: 컴퓨터 안에서 돌아가는 가상 스마트폰
+- **실 모바일 단말기**: 가상이 아닌, 실제로 존재하는 스마트폰 기기 (USB 등으로 연결해 테스트)
